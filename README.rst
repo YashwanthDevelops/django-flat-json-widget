@@ -38,7 +38,11 @@ manipulate a flat JSON object made of simple keys and values**.
 Compatibility
 -------------
 
-Tested on python >= 3.11 and Django 5.2, 6.0 and 6.1.
+Tested with the following Python and Django versions:
+
+- Django 5.2: Python 3.11 to 3.14 (3.14 requires Django 5.2.8 or later)
+- Django 6.0: Python 3.12 to 3.14
+- Django 6.1: Python 3.12 to 3.15 (3.15 requires Django 6.1.3 or later)
 
 Install stable version from pypi
 --------------------------------
