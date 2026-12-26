@@ -43,7 +43,7 @@ def main():
     selected = (
         [match.group(0) for match in labels]
         if labels
-        else ["flat_json_widget", "tests"]
+        else ["flat_json_widget", "./tests"]
     )
     execute_from_command_line([sys.argv[0], "test", *selected, *flags])
     return 0

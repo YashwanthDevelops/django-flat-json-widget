@@ -44,6 +44,31 @@ class CiEntrypointTests(unittest.TestCase):
         self.assertIn("Ran 1 test", result.stderr)
         self.assertIn("Summary of slow tests", result.stdout)
 
+    def test_default_discovers_local_tests_despite_conflicting_module(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copy2(ROOT / "runtests", root)
+            (root / "flat_json_widget").mkdir()
+            (root / "flat_json_widget" / "__init__.py").touch()
+            (root / "tests.py").touch()
+            tests = root / "tests"
+            tests.mkdir()
+            (tests / "settings.py").write_text("SECRET_KEY = 'test'\n")
+            (tests / "test_local.py").write_text(
+                "import unittest\n"
+                "class LocalTest(unittest.TestCase):\n"
+                "    def test_local(self):\n"
+                "        print('local test executed')\n"
+            )
+            result = subprocess.run(
+                [sys.executable, "runtests"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("local test executed", result.stdout)
+
     def test_default_dispatches_in_process(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -63,7 +88,7 @@ class CiEntrypointTests(unittest.TestCase):
                 text=True,
             )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "test|flat_json_widget|tests")
+        self.assertEqual(result.stdout.strip(), "test|flat_json_widget|./tests")
 
     def test_rejects_callable_in_place_of_test_module(self):
         with tempfile.TemporaryDirectory() as directory:
